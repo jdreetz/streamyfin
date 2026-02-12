@@ -1,8 +1,8 @@
 import type { BaseItemDto } from "@jellyfin/sdk/lib/generated-client";
 import { useMemo, useRef } from "react";
-import { Dimensions, View } from "react-native";
+import { Dimensions, TouchableOpacity, View } from "react-native";
+import useRouter from "@/hooks/useAppRouter";
 import { Text } from "../common/Text";
-import { TouchableItemRouter } from "../common/TouchableItemRouter";
 
 export const LiveTVGuideRow = ({
   channel,
@@ -17,6 +17,7 @@ export const LiveTVGuideRow = ({
 }) => {
   const _positionRefs = useRef<{ [key: string]: number }>({});
   const screenWidth = Dimensions.get("window").width;
+  const router = useRouter();
 
   const calculateWidth = (s?: string | null, e?: string | null) => {
     if (!s || !e) return 0;
@@ -55,13 +56,26 @@ export const LiveTVGuideRow = ({
   return (
     <View key={channel.ChannelNumber} className='flex flex-row h-16'>
       {programsWithPositions?.map((p) => (
-        <TouchableItemRouter item={p} key={p.Id}>
+        <TouchableOpacity
+          key={p.Id}
+          onPress={() => {
+            const itemId = p.ChannelId || p.Id;
+            const queryParams = new URLSearchParams({
+              itemId: itemId!,
+            });
+            router.push(`/player/direct-player?${queryParams.toString()}`);
+          }}
+          style={{
+            width: p.width,
+            height: "100%",
+            position: "absolute",
+            left: p.position,
+          }}
+        >
           <View
             style={{
-              width: p.width,
+              width: "100%",
               height: "100%",
-              position: "absolute",
-              left: p.position,
               backgroundColor: isCurrentlyLive(p)
                 ? "rgba(255, 255, 255, 0.1)"
                 : "transparent",
@@ -89,7 +103,7 @@ export const LiveTVGuideRow = ({
               );
             })()}
           </View>
-        </TouchableItemRouter>
+        </TouchableOpacity>
       ))}
     </View>
   );
