@@ -364,14 +364,11 @@ export default function page() {
     if (!item?.Id || !stream?.sessionId || offline || !api) return;
 
     const currentTimeInTicks = msToTicks(progress.get());
-    await getPlaystateApi(api).reportPlaybackStopped({
-      playbackStopInfo: {
-        ItemId: item.Id,
-        MediaSourceId: mediaSourceId || stream.mediaSource?.Id,
-        PositionTicks: currentTimeInTicks,
-        PlaySessionId: stream.sessionId,
-        LiveStreamId: stream.mediaSource?.LiveStreamId || undefined,
-      },
+    await getPlaystateApi(api).onPlaybackStopped({
+      itemId: item.Id,
+      mediaSourceId: mediaSourceId,
+      positionTicks: currentTimeInTicks,
+      playSessionId: stream.sessionId,
     });
   }, [
     api,
